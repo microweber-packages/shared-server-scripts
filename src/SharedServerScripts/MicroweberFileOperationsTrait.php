@@ -192,8 +192,7 @@ trait MicroweberFileOperationsTrait
             // config/microweber.php. Symlinked WHOLE-DIR (not per-child): the
             // parent is the real install root, so there is no symlink-through
             // hazard, and a module added to the shared folder later shows up
-            // without another reinstall. Only roots that exist in the source
-            // are added (sourceExists guard in the install/reinstall loop).
+            // without another reinstall.
             $files[] = 'ExtraModules';
             $files[] = 'ExtraModules2';
             $files[] = 'ExtraTemplates';

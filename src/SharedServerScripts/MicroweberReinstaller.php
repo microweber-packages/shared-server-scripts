@@ -26,13 +26,6 @@ class MicroweberReinstaller extends MicroweberInstaller {
             $sourceDirOrFile = $this->sourcePath . '/' . $fileOrFolder;
             $targetDirOrFile = $this->path . '/' . $fileOrFolder;
 
-            // Skip entries whose source does not exist (e.g. an Extra* root
-            // that this build does not ship) so we never create a dangling
-            // symlink.
-            if (!$this->sourceExists($sourceDirOrFile)) {
-                continue;
-            }
-
             // Guard: if the target's parent dir is a symlink into the shared
             // source (whole-directory install layout), materialize it as a
             // real dir first, or writing the child would corrupt the shared
