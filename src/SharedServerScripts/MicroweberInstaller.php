@@ -265,6 +265,12 @@ class MicroweberInstaller
                 continue;
             }
 
+            // Guard against a symlinked parent dir leaking child writes into
+            // the shared source tree (whole-directory install layout).
+            if ($this->type == self::TYPE_SYMLINK) {
+                $this->ensureRealTargetParent($targetDirOrFile);
+            }
+
             $this->processFileOrFolder($sourceDirOrFile, $targetDirOrFile, $this->type == self::TYPE_SYMLINK);
         }
 
