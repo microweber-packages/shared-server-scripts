@@ -185,17 +185,6 @@ trait MicroweberFileOperationsTrait
 
             $this->addMicroweberV3Files($files, 'Templates');
             $this->addMicroweberV3Files($files, 'Modules');
-
-            // Drop-in extra modules/templates downloaded outside the core
-            // tree (e.g. the Virtualmin plugin pulls SaasConnector and
-            // LoginWithToken into the shared ExtraModules/ folder). These
-            // are scan roots in config/microweber.php, so each install must
-            // symlink them too or the sites never see the modules. Absent
-            // folders add nothing (addMicroweberV3Files is a no-op then).
-            $this->addMicroweberV3Files($files, 'ExtraModules');
-            $this->addMicroweberV3Files($files, 'ExtraModules2');
-            $this->addMicroweberV3Files($files, 'ExtraTemplates');
-            $this->addMicroweberV3Files($files, 'ExtraTemplates2');
         }
 
         return $files;
