@@ -34,7 +34,7 @@ class MicroweberInstallerTest extends TestCase
 
         $this->assertTrue($status['success']);
         $this->assertTrue(is_file($targetPath.'/config/app.php'));
-        $this->assertTrue(is_file($targetPath.'/config/microweber.php'));=
+        $this->assertTrue(is_file($targetPath.'/config/microweber.php'));
 
     }
 

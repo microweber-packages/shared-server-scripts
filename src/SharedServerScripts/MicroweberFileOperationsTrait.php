@@ -185,6 +185,18 @@ trait MicroweberFileOperationsTrait
 
             $this->addMicroweberV3Files($files, 'Templates');
             $this->addMicroweberV3Files($files, 'Modules');
+
+            // Drop-in extra modules/templates downloaded outside the core
+            // tree (e.g. the Virtualmin plugin pulls add-on modules into the
+            // shared ExtraModules/ folder). These are scan roots in
+            // config/microweber.php. Symlinked WHOLE-DIR (not per-child): the
+            // parent is the real install root, so there is no symlink-through
+            // hazard, and a module added to the shared folder later shows up
+            // without another reinstall.
+            $files[] = 'ExtraModules';
+            $files[] = 'ExtraModules2';
+            $files[] = 'ExtraTemplates';
+            $files[] = 'ExtraTemplates2';
         }
 
         return $files;
@@ -302,6 +314,44 @@ trait MicroweberFileOperationsTrait
             } else if ($this->fileManager->isFile($sourceItem)) {
                 $this->fileManager->copy($sourceItem, $targetItem);
             }
+        }
+    }
+
+    /**
+     * Ensure the immediate parent directory of a nested symlink target is a
+     * REAL directory inside the install, never a symlink into the shared
+     * source tree.
+     *
+     * Installs provisioned with a whole-directory layout have, e.g.,
+     * install/Modules -> shared/Modules. A per-child entry like
+     * "Modules/<Name>" then resolves install/Modules/<Name> THROUGH that
+     * parent symlink into the shared tree, so removing or symlinking the
+     * target would delete real shared files and create self-referential
+     * loops in the shared source (which breaks every site that reads from
+     * it). Replacing the symlinked parent with an empty real directory keeps
+     * all child symlinks inside the install; the children are re-created from
+     * the same source, so nothing is lost. A parent that is already a real
+     * directory, or a top-level target (parent == install root), is left
+     * untouched.
+     *
+     * @param string $targetDirOrFile
+     */
+    protected function ensureRealTargetParent($targetDirOrFile)
+    {
+        $parent = dirname($targetDirOrFile);
+
+        // Top-level entry (e.g. "app", "ExtraModules"): parent is the install
+        // root — never touch it.
+        if ($parent === '' || $parent === '.'
+            || rtrim($parent, '/') === rtrim($this->path, '/')) {
+            return;
+        }
+
+        if ($this->fileManager->isLink($parent)) {
+            $this->fileManager->unlink($parent);
+            $this->fileManager->mkdir($parent, 0755, true);
+        } elseif (!$this->fileManager->isDir($parent)) {
+            $this->fileManager->mkdir($parent, 0755, true);
         }
     }
 

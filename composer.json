@@ -18,6 +18,9 @@
         "microweber-packages/composer-client": "*",
         "symfony/filesystem": "*"
     },
+    "require-dev": {
+        "phpunit/phpunit": "^10 || ^11"
+    },
     "autoload": {
         "psr-4": {
             "MicroweberPackages\\SharedServerScripts\\": "src/SharedServerScripts"
